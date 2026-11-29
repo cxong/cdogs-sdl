@@ -79,13 +79,14 @@ static void DrawBackgroundWithRenderer(
 				"renderer does not support render to texture");
 		}
 	}
+	SDL_Texture *previousTarget = SDL_GetRenderTarget(wc->renderer);
 	if (SDL_SetRenderTarget(wc->renderer, target) != 0)
 	{
 		LOG(LM_GFX, LL_ERROR, "cannot set render target: %s", SDL_GetError());
 	}
 	wc->bkgMask = ColorTint(colorWhite, tint);
 	DrawBackground(g, src, buffer, &gMap, pos, args);
-	if (SDL_SetRenderTarget(wc->renderer, NULL) != 0)
+	if (SDL_SetRenderTarget(wc->renderer, previousTarget) != 0)
 	{
 		LOG(LM_GFX, LL_ERROR, "cannot set render target: %s", SDL_GetError());
 	}

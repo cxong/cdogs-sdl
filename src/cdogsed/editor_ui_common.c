@@ -144,12 +144,14 @@ void ClearScreen(GraphicsDevice *g)
 	{
 		g->buf[i] = pixel;
 	}
+	SDL_Texture *previousTarget =
+		SDL_GetRenderTarget(g->gameWindow.renderer);
 	if (SDL_SetRenderTarget(g->gameWindow.renderer, g->bkgTgt) != 0)
 	{
 		LOG(LM_GFX, LL_ERROR, "cannot set render target: %s", SDL_GetError());
 	}
 	BlitUpdateFromBuf(g, g->bkgTgt);
-	if (SDL_SetRenderTarget(g->gameWindow.renderer, NULL) != 0)
+	if (SDL_SetRenderTarget(g->gameWindow.renderer, previousTarget) != 0)
 	{
 		LOG(LM_GFX, LL_ERROR, "cannot set render target: %s", SDL_GetError());
 	}
