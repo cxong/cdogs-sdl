@@ -214,11 +214,8 @@ static bool ConditionsMet(CArray *conditions, const int ticks)
 		switch (c->Type)
 		{
 		case CONDITION_TILECLEAR:
-		{
-			Tile *tile = MapGetTile(&gMap, c->Pos);
-			conditionMet = tile != NULL && !TileHasCharacter(tile);
+			conditionMet = TileIsClear(MapGetTile(&gMap, c->Pos));
 			break;
-		}
 		}
 		if (conditionMet)
 		{
