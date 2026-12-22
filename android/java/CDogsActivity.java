@@ -38,10 +38,10 @@ public class CDogsActivity extends SDLActivity {
         add(pad, "\u25C0", KeyEvent.KEYCODE_DPAD_LEFT, Gravity.LEFT, 10, 80);
         add(pad, "\u25B6", KeyEvent.KEYCODE_DPAD_RIGHT, Gravity.LEFT, 150, 80);
         // Actions (bottom right), matching the game's default keyboard keys
-        add(pad, "FIRE", KeyEvent.KEYCODE_CTRL_LEFT, Gravity.RIGHT, 10, 60);
-        add(pad, "SW", KeyEvent.KEYCODE_ALT_LEFT, Gravity.RIGHT, 90, 10);
-        add(pad, "BOMB", KeyEvent.KEYCODE_DEL, Gravity.RIGHT, 90, 110);
-        add(pad, "MAP", KeyEvent.KEYCODE_TAB, Gravity.RIGHT, 10, 160);
+        add(pad, "FIRE", KeyEvent.KEYCODE_X, Gravity.RIGHT, 10, 60);
+        add(pad, "SW", KeyEvent.KEYCODE_Z, Gravity.RIGHT, 90, 10);
+        add(pad, "BOMB", KeyEvent.KEYCODE_S, Gravity.RIGHT, 90, 110);
+        add(pad, "MAP", KeyEvent.KEYCODE_A, Gravity.RIGHT, 10, 160);
         add(pad, "ESC", KeyEvent.KEYCODE_ESCAPE, Gravity.RIGHT, 10, 260);
         mLayout.addView(pad, new android.view.ViewGroup.LayoutParams(-1, -1));
     }
