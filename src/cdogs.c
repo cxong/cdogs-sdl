@@ -51,7 +51,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+// On Android SDL has to rename main() to SDL_main so that Java can call it
+#ifndef __ANDROID__
 #define SDL_MAIN_HANDLED
+#endif
 #include <SDL.h>
 
 #include <cdogs/SDL_JoystickButtonNames/SDL_joystickbuttonnames.h>
