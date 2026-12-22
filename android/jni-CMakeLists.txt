@@ -1,0 +1,53 @@
+cmake_minimum_required(VERSION 3.24)
+cmake_policy(SET CMP0054 NEW)
+project(cdogs-android C CXX)
+
+set(ROOT "${CDOGS_ROOT}")
+set(DEPS "${CDOGS_DEPS}")
+
+set(BUILD_SHARED_LIBS ON)
+add_subdirectory(${DEPS}/SDL SDL)
+
+# SDL_mixer must be shared too, so it links against the shared SDL2
+set(SDL2MIXER_SAMPLES OFF)
+set(SDL2MIXER_INSTALL OFF)
+set(SDL2MIXER_OPUS OFF)
+set(SDL2MIXER_MOD OFF)
+set(SDL2MIXER_MIDI OFF)
+set(SDL2MIXER_WAVPACK OFF)
+set(SDL2MIXER_VORBIS STB)
+add_subdirectory(${DEPS}/SDL_mixer SDL_mixer)
+set(BUILD_SHARED_LIBS OFF)
+
+# The game includes both <SDL_mixer.h> and <SDL2/SDL_mixer.h>
+file(COPY ${DEPS}/SDL_mixer/include/SDL_mixer.h DESTINATION ${CMAKE_BINARY_DIR}/inc/SDL2)
+set(SDL2_INCLUDE_DIRS ${DEPS}/SDL/include)
+
+# Same values as the desktop build, but data is read from the current directory
+set(VERSION "2.5.0")
+set(CDOGS_DATA_DIR "./")
+set(CDOGS_CFG_DIR ".config/cdogs-sdl/")
+configure_file(${ROOT}/src/cdogs/sys_config.h.cmake ${ROOT}/src/cdogs/sys_config.h)
+
+include_directories(
+	${ROOT}/src
+	${ROOT}/src/cdogs
+	${ROOT}/src/cdogs/enet/include
+	${ROOT}/src/proto/nanopb
+	${SDL2_INCLUDE_DIRS}
+	${DEPS}/SDL_mixer/include
+	${CMAKE_BINARY_DIR}/inc)
+add_definitions(-DNDEBUG -DPB_FIELD_16BIT -fsigned-char)
+set(CMAKE_C_STANDARD 99)
+set(CMAKE_C_EXTENSIONS ON)
+
+set(ENet_LIBRARIES enet)
+add_subdirectory(${ROOT}/src/cdogs cdogs)
+add_subdirectory(${ROOT}/src/json json)
+add_subdirectory(${ROOT}/src/proto proto)
+
+file(GLOB GAME_SOURCES ${ROOT}/src/*.c)
+list(REMOVE_ITEM GAME_SOURCES ${ROOT}/src/weapon_preview.c)
+# SDL's Java activity loads libSDL2.so and then libmain.so
+add_library(main SHARED ${GAME_SOURCES} ${ROOT}/src/base64/base64.c)
+target_link_libraries(main cdogs cdogs_proto SDL2::SDL2 SDL2_mixer::SDL2_mixer m log)

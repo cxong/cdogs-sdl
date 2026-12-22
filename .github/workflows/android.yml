@@ -1,0 +1,28 @@
+name: Android APK
+on:
+  push:
+    branches: [android-port]
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      CDOGS_ROOT: ${{ github.workspace }}
+      CDOGS_DEPS: ${{ github.workspace }}/android/out/deps
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Install CMake and NDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmake;3.31.1" "ndk;26.3.11579264" > /dev/null || true
+      - run: ./android/prepare.sh
+      - run: gradle -p android/out/project assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cdogs-apk
+          path: android/out/project/app/build/outputs/apk/debug/*.apk

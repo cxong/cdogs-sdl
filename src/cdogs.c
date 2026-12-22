@@ -95,6 +95,9 @@
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 #endif
+#ifdef __ANDROID__
+#include <unistd.h>
+#endif
 
 int main(int argc, char *argv[])
 {
@@ -110,6 +113,15 @@ int main(int argc, char *argv[])
 	LogInit();
 
 	PrintTitle();
+
+#ifdef __ANDROID__
+	// Game data is unpacked into internal storage; config is saved there too
+	if (chdir(SDL_AndroidGetInternalStoragePath()) != 0)
+	{
+		LOG(LM_MAIN, LL_ERROR, "Cannot enter data directory");
+	}
+	setenv("HOME", SDL_AndroidGetInternalStoragePath(), 1);
+#endif
 
 #ifdef __EMSCRIPTEN__
 	// initialize IDBFS for Emscripten persistent storage
