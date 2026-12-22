@@ -13,7 +13,7 @@ sed -i "s/com.android.tools.build:gradle:[0-9.]*/com.android.tools.build:gradle:
 cp "$ROOT/android/app.gradle" "$APP/build.gradle"
 cp "$ROOT/android/AndroidManifest.xml" "$APP/src/main/AndroidManifest.xml"
 mkdir -p "$APP/src/main/java/io/github/craftmaker/cdogs" "$APP/src/main/assets"
-cp "$ROOT/android/java/CDogsActivity.java" "$APP/src/main/java/io/github/craftmaker/cdogs/"
+cp "$ROOT"/android/java/*.java "$APP/src/main/java/io/github/craftmaker/cdogs/"
 mkdir -p "$APP/src/main/res/drawable-nodpi"
 cp "$ROOT/build/linux/cdogs-icon.256.png" "$APP/src/main/res/drawable-nodpi/cdogs_icon.png"
 # The game needs a much bigger stack than an Android thread gets by default

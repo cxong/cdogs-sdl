@@ -9,4 +9,9 @@ sleep 60
 adb exec-out screencap -p > report/screen.png
 adb logcat -d > report/logcat.txt
 grep -E 'FATAL|AndroidRuntime|DEBUG +:|SDL|libc +:' report/logcat.txt | tail -80
-adb shell pidof io.github.craftmaker.cdogs
+adb shell pidof io.github.craftmaker.cdogs:game || exit 1
+# The game must also start a second time, with saved files present
+adb shell am force-stop io.github.craftmaker.cdogs
+adb shell am start -W -n io.github.craftmaker.cdogs/.CDogsActivity
+sleep 40
+adb shell pidof io.github.craftmaker.cdogs:game

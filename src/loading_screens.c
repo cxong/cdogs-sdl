@@ -122,6 +122,9 @@ static void LoadingScreenDrawInner(
 void LoadingScreenDraw(
 	LoadingScreen *l, const char *loadingText, const float showPct)
 {
+#ifdef __ANDROID__
+	fprintf(stderr, "step: %s\n", loadingText);
+#endif
 	WindowContextPreRender(&l->g->gameWindow);
 
 	LoadingScreenDrawInner(l, loadingText, showPct);
