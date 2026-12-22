@@ -121,6 +121,12 @@ int main(int argc, char *argv[])
 		LOG(LM_MAIN, LL_ERROR, "Cannot enter data directory");
 	}
 	setenv("HOME", SDL_AndroidGetInternalStoragePath(), 1);
+	// Keep a log that the app can show after a crash
+	if (freopen("log.txt", "w", stderr) != NULL)
+	{
+		setvbuf(stderr, NULL, _IONBF, 0);
+		dup2(fileno(stderr), fileno(stdout));
+	}
 #endif
 
 #ifdef __EMSCRIPTEN__

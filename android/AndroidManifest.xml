@@ -5,6 +5,7 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <application
         android:label="C-Dogs"
+        android:icon="@drawable/cdogs_icon"
         android:allowBackup="true"
         android:hardwareAccelerated="true">
         <activity
