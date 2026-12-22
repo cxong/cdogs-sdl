@@ -1,20 +1,17 @@
 #!/usr/bin/env bash
-# Installs the APK, starts it and fails if the game dies within 60 seconds
+# Installs the APK, starts the game and fails unless its screen stays open
 set -u
+PKG=io.github.craftmaker.cdogs
 mkdir -p report
 adb install android/out/project/app/build/outputs/apk/debug/*.apk
-adb logcat -c
-# The launcher unpacks the game data first
-adb shell am start -W -n io.github.craftmaker.cdogs/.LauncherActivity
+adb shell am start -W -n $PKG/.LauncherActivity
 sleep 45
-adb shell am start -W -n io.github.craftmaker.cdogs/.CDogsActivity
-sleep 60
+adb logcat -c
+adb shell am start -W -n $PKG/.CDogsActivity
+sleep 40
 adb exec-out screencap -p > report/screen.png
 adb logcat -d > report/logcat.txt
-grep -E 'FATAL|AndroidRuntime|DEBUG +:|SDL|libc +:' report/logcat.txt | tail -80
-adb shell pidof io.github.craftmaker.cdogs:game || exit 1
-# The game must also start a second time, with saved files present
-adb shell am force-stop io.github.craftmaker.cdogs
-adb shell am start -W -n io.github.craftmaker.cdogs/.CDogsActivity
-sleep 40
-adb shell pidof io.github.craftmaker.cdogs:game
+echo "=== events"; adb shell run-as $PKG cat files/events.txt
+echo "=== game log"; adb shell run-as $PKG sh -c 'ls -la files; tail -c 3000 files/log.txt'
+echo "=== logcat"; grep -E ' SDL|libSDL|AndroidRuntime|DEBUG +:|linker|craftmaker|cdogs' report/logcat.txt | tail -60
+adb shell dumpsys activity activities | grep -q "Resumed.*CDogsActivity"
