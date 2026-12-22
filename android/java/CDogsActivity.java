@@ -11,12 +11,7 @@ import android.widget.TextView;
 import org.libsdl.app.SDLActivity;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 public class CDogsActivity extends SDLActivity {
     @Override
@@ -30,12 +25,9 @@ public class CDogsActivity extends SDLActivity {
             }
             previous.uncaughtException(thread, error);
         });
+        note("create");
         super.onCreate(state);
-        if (!new File(getFilesDir(), ".data-v1").exists()) {
-            android.widget.Toast.makeText(this,
-                    "\u062C\u0627\u0631\u064A \u062A\u062C\u0647\u064A\u0632 \u0645\u0644\u0641\u0627\u062A \u0627\u0644\u0644\u0639\u0628\u0629...",
-                    android.widget.Toast.LENGTH_LONG).show();
-        }
+        note("created, layout=" + (mLayout != null));
         if (mLayout == null) {
             return;
         }
@@ -79,45 +71,50 @@ public class CDogsActivity extends SDLActivity {
         pad.addView(b, p);
     }
 
-    // Called on the SDL thread just before the game starts: unpack the game data
+    // Called on the SDL thread just before the game starts
     @Override
     protected String[] getArguments() {
-        File marker = new File(getFilesDir(), ".data-v1");
-        if (!marker.exists()) {
-            try {
-                unpack();
-                if (!marker.createNewFile()) {
-                    throw new IOException("cannot create marker");
-                }
-            } catch (IOException e) {
-                throw new RuntimeException("Cannot unpack game data", e);
-            }
-        }
+        note("game main starting");
         return new String[0];
     }
 
-    private void unpack() throws IOException {
-        String root = getFilesDir().getCanonicalPath() + File.separator;
-        byte[] buf = new byte[65536];
-        try (ZipInputStream zip = new ZipInputStream(getAssets().open("data.zip"))) {
-            ZipEntry entry;
-            while ((entry = zip.getNextEntry()) != null) {
-                File out = new File(getFilesDir(), entry.getName());
-                if (!out.getCanonicalPath().startsWith(root)) {
-                    throw new IOException("bad entry " + entry.getName());
-                }
-                if (entry.isDirectory()) {
-                    out.mkdirs();
-                    continue;
-                }
-                out.getParentFile().mkdirs();
-                try (OutputStream os = new FileOutputStream(out)) {
-                    int n;
-                    while ((n = zip.read(buf)) > 0) {
-                        os.write(buf, 0, n);
-                    }
-                }
-            }
+    // A short history of what the game screen did, shown in the report
+    private void note(String what) {
+        try (java.io.FileWriter w = new java.io.FileWriter(new File(getFilesDir(), "events.txt"), true)) {
+            w.write(new java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US)
+                    .format(new java.util.Date()) + " " + what + "\n");
+        } catch (IOException ignored) {
+            // The history is only a debugging aid
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        note("resume");
+    }
+
+    @Override
+    protected void onPause() {
+        note("pause finishing=" + isFinishing());
+        super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        note("destroy finishing=" + isFinishing());
+        super.onDestroy();
+    }
+
+    @Override
+    public void onBackPressed() {
+        note("back pressed");
+        super.onBackPressed();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean focus) {
+        note("focus=" + focus);
+        super.onWindowFocusChanged(focus);
     }
 }

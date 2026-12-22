@@ -14,6 +14,10 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 import java.io.IOException;
 import java.io.RandomAccessFile;
 
@@ -41,6 +45,28 @@ public class LauncherActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.addView(row);
+        final TextView status = new TextView(this);
+        status.setTextSize(20);
+        root.addView(status);
+        final File marker = new File(getFilesDir(), ".data-v2");
+        if (!marker.exists()) {
+            play.setEnabled(false);
+            status.setText("\u062C\u0627\u0631\u064A \u062A\u062C\u0647\u064A\u0632 \u0627\u0644\u0645\u0644\u0641\u0627\u062A... \u0627\u0646\u062A\u0638\u0631");
+            new Thread(() -> {
+                String result;
+                try {
+                    unpack();
+                    result = marker.createNewFile() || marker.exists() ? null : "marker";
+                } catch (IOException e) {
+                    result = e.toString();
+                }
+                final String error = result;
+                runOnUiThread(() -> {
+                    play.setEnabled(error == null);
+                    status.setText(error == null ? "OK - PLAY" : "ERROR: " + error);
+                });
+            }).start();
+        }
         root.addView(scroll);
         setContentView(root);
     }
@@ -59,8 +85,36 @@ public class LauncherActivity extends Activity {
             }
         }
         out.append(readEnd(new File(getFilesDir(), "java-crash.txt")));
-        out.append(readEnd(new File(getFilesDir(), "log.txt")));
+        out.append("--- events\n").append(readEnd(new File(getFilesDir(), "events.txt")));
+        File log = new File(getFilesDir(), "log.txt");
+        out.append("--- game log ").append(log.exists() ? log.length() + " bytes" : "missing").append("\n");
+        out.append(readEnd(log));
         text.setText(out.toString());
+    }
+
+    private void unpack() throws IOException {
+        String root = getFilesDir().getCanonicalPath() + File.separator;
+        byte[] buf = new byte[65536];
+        try (ZipInputStream zip = new ZipInputStream(getAssets().open("data.zip"))) {
+            ZipEntry entry;
+            while ((entry = zip.getNextEntry()) != null) {
+                File out = new File(getFilesDir(), entry.getName());
+                if (!out.getCanonicalPath().startsWith(root)) {
+                    throw new IOException("bad entry " + entry.getName());
+                }
+                if (entry.isDirectory()) {
+                    out.mkdirs();
+                    continue;
+                }
+                out.getParentFile().mkdirs();
+                try (OutputStream os = new FileOutputStream(out)) {
+                    int n;
+                    while ((n = zip.read(buf)) > 0) {
+                        os.write(buf, 0, n);
+                    }
+                }
+            }
+        }
     }
 
     private String readEnd(File file) {

@@ -4,6 +4,9 @@ set -u
 mkdir -p report
 adb install android/out/project/app/build/outputs/apk/debug/*.apk
 adb logcat -c
+# The launcher unpacks the game data first
+adb shell am start -W -n io.github.craftmaker.cdogs/.LauncherActivity
+sleep 45
 adb shell am start -W -n io.github.craftmaker.cdogs/.CDogsActivity
 sleep 60
 adb exec-out screencap -p > report/screen.png
