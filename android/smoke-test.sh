@@ -12,6 +12,7 @@ sleep 40
 adb exec-out screencap -p > report/screen.png
 adb logcat -d > report/logcat.txt
 echo "=== events"; adb shell run-as $PKG cat files/events.txt
-echo "=== game log"; adb shell run-as $PKG sh -c 'ls -la files; tail -c 3000 files/log.txt'
+echo "=== game log"; adb shell run-as $PKG ls -la files
+adb shell run-as $PKG tail -c 3000 files/log.txt
 echo "=== logcat"; grep -E ' SDL|libSDL|AndroidRuntime|DEBUG +:|linker|craftmaker|cdogs' report/logcat.txt | tail -60
 adb shell dumpsys activity activities | grep -q "Resumed.*CDogsActivity"

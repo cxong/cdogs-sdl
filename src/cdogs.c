@@ -124,6 +124,8 @@ int main(int argc, char *argv[])
 		LOG(LM_MAIN, LL_ERROR, "Cannot enter data directory");
 	}
 	setenv("HOME", SDL_AndroidGetInternalStoragePath(), 1);
+	// Stay in landscape even though the window is resizable
+	SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
 	// Keep a log that the app can show after a crash
 	if (freopen("log.txt", "w", stderr) != NULL)
 	{
