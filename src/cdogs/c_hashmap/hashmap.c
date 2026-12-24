@@ -62,6 +62,8 @@ static int copy_key(any_t data, any_t key);
 map_t hashmap_copy(const map_t in, any_t (*callback)(any_t))
 {
 	map_t m = hashmap_new();
+	if (m == NULL)
+        return NULL;
 	HashmapCopyData data = {m, in, callback};
 	if (hashmap_iterate_keys(in, copy_key, (any_t)&data) != MAP_OK)
 	{
