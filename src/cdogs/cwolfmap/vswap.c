@@ -26,6 +26,12 @@ int CWVSwapLoad(CWVSwap *vswap, const char *path)
 	vswap->dataLen = (size_t)ftell(f);
 	fseek(f, 0, SEEK_SET);
 	vswap->data = malloc(vswap->dataLen);
+	if(vswap->data == NULL)
+	{
+		err = -1;
+		fprintf(stderr, "Failed to allocate data memory\n");
+		goto bail;
+	}
 	if (fread(vswap->data, 1, vswap->dataLen, f) != vswap->dataLen)
 	{
 		err = -1;
@@ -48,6 +54,12 @@ int CWVSwapLoad(CWVSwap *vswap, const char *path)
 		}
 	}
 	vswap->sounds = calloc(vswap->nSounds, sizeof(CWVSwapSound));
+	if (vswap->sounds == NULL)
+	{
+		err = -1;
+		fprintf(stderr, "Failed to allocate sounds memory\n");
+		goto bail;
+	}
 	for (int i = vswap->head.firstSound, sound = 0; i < vswap->head.chunkCount - 1; i++, sound++)
 	{
 		const uint32_t off = vswap->chunkOffset[i];

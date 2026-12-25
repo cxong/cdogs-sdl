@@ -57,7 +57,7 @@ CWMapType CWGetType(
 	const char *path, const char **ext, const char **ext1,
 	const int spearMission);
 int CWLoad(CWolfMap *map, const char *path, const int spearMission);
-void CWCopy(CWolfMap *dst, const CWolfMap *src);
+bool CWCopy(CWolfMap *dst, const CWolfMap *src);
 void CWFree(CWolfMap *map);
 
 const char *CWGetDescription(CWolfMap *map, const int spearMission);
