@@ -314,7 +314,11 @@ int CWAudioGetMusic(
 		wadentry_t *entry = WAD_GetEntry(audio->wad, idx);
 		*data = malloc(entry->length);
 		*len = entry->length;
-		err = WAD_GetEntryData(audio->wad, entry, (unsigned char *)*data);
+		int count = WAD_GetEntryData(audio->wad, entry, (unsigned char *)*data);
+		if (count == -1)
+		{
+			err = -1;
+		}
 	}
 	else
 	{
