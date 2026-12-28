@@ -115,7 +115,11 @@ int CampaignGetMaxLives(const Campaign *c)
 		{
 			return c->Setting.MaxLives;
 		}
-		return MIN(4, CampaignGetLives(c));
+		if (c->Setting.Lives > 0)
+		{
+			return MIN(4, c->Setting.Lives);
+		}
+		return 1;
 	}
 }
 int CampaignGetLives(const Campaign *c)
