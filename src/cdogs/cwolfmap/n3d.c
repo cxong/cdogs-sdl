@@ -34,13 +34,13 @@ static char *LoadLanguageEnuString(
 	char linebuf[1024];
 	while (start)
 	{
-		long long len = MIN(1024, strlen(start));
+		long long len = MIN(sizeof(linebuf)-1, strlen(start));
 		char *nl = strchr(start, '\n');
 		if (nl != NULL)
 		{
 			len = MIN(len, nl - start);
 		}
-		strncpy(linebuf, start, 1024);
+		strncpy(linebuf, start, sizeof(linebuf));
 		linebuf[len] = '\0';
 
 		// Find entry lines
@@ -53,15 +53,18 @@ static char *LoadLanguageEnuString(
 			{
 				char *value = equals + strlen(" = \"");
 				char *endQuote = strstr(value, "\";");
-				if (comment)
+				if (endQuote)
 				{
-					const char *commentStart = strstr(endQuote, "// ");
-					if (commentStart)
+					if (comment)
 					{
-						*comment = strdup(commentStart + strlen("// "));
+						const char *commentStart = strstr(endQuote, "// ");
+						if (commentStart)
+						{
+							*comment = strdup(commentStart + strlen("// "));
+						}
 					}
+					*endQuote = '\0';
 				}
-				*endQuote = '\0';
 				// Unescape newlines in the string
 				char *dst = value;
 				const char *src = value;

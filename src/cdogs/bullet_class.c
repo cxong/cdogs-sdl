@@ -1055,7 +1055,11 @@ static void BulletClassFree(BulletClass *b)
 void BulletAdd(const NAddBullet add)
 {
 	const struct vec2 pos = NetToVec2(add.MuzzlePos);
-
+	BulletClass *bulletClass = StrBulletClass(add.BulletClass);
+	if (bulletClass == NULL)
+	{
+		return;
+	}
 	// Find an empty slot in mobobj list
 	TMobileObject *obj = NULL;
 	int i;
@@ -1078,7 +1082,7 @@ void BulletAdd(const NAddBullet add)
 	}
 	memset(obj, 0, sizeof *obj);
 	obj->UID = add.UID;
-	obj->bulletClass = StrBulletClass(add.BulletClass);
+	obj->bulletClass = bulletClass;
 	ThingInit(&obj->thing, i, KIND_MOBILEOBJECT, obj->bulletClass->Size, 0);
 	obj->z = (float)add.MuzzleHeight;
 	obj->dz = (float)add.Elevation;

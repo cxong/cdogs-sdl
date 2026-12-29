@@ -880,7 +880,7 @@ static wadentry_t* wi_buffer_add_entry_data_at(wad_t *wad, const char *name, int
 	int buf = 0;
 	int count = 0;
 	unsigned char *dest = NULL;
-	while (buf = fread(cbuf, 1, CBUF_LEN, stream))
+	while ((buf = fread(cbuf, 1, CBUF_LEN, stream)))
 	{
 		if (wi_buffer_attempt_expand(wad, buf))
 		{
@@ -1844,13 +1844,14 @@ int WAD_GetEntryData(wad_t *wad, wadentry_t *entry, unsigned char *destination)
 		return 1;
 	}
 	
-	if ((WI_FUNC(wad, get_data))(wad, entry, destination) < 0)
+	int len = (WI_FUNC(wad, get_data))(wad, entry, destination);
+	if (len < 0)
 	{
 		// waderrno/errno set in call.
 		return -1;
 	}
 
-	return 0;
+	return len;
 }
 
 // ---------------------------------------------------------------
@@ -1866,16 +1867,17 @@ int WAD_ReadEntryData(wad_t *wad, wadentry_t *entry, void *destination, size_t s
 	if (wad == NULL)
 	{
 		waderrno = WADERROR_WAD_INVALID;
-		return 1;
+		return -1;
 	}
 	
-	if ((WI_FUNC(wad, read_data))(wad, entry, destination, size, count) < 0)
+	int out = (WI_FUNC(wad, read_data))(wad, entry, destination, size, count);
+	if (out < 0)
 	{
 		// waderrno/errno set in call.
 		return -1;
 	}
 
-	return 0;
+	return out;
 }
 
 // ---------------------------------------------------------------
@@ -1915,7 +1917,7 @@ waditerator_t* WAD_IteratorCreate(wad_t *wad, int start)
 
 	waditerator_t *out = (waditerator_t*)WAD_MALLOC(sizeof(waditerator_t));
 	
-	if (wad == NULL)
+	if (out == NULL)
 	{
 		waderrno = WADERROR_OUT_OF_MEMORY;
 		return NULL;

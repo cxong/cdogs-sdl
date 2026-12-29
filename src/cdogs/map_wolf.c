@@ -618,15 +618,21 @@ static bool LoadDefault(CWolfMap *map, const char *filename)
 	case CWMAPTYPE_WL6:
 		if (defaultWolfMap != NULL)
 		{
-			CWCopy(map, defaultWolfMap);
-			return true;
+			if (CWCopy(map, defaultWolfMap))
+			{
+				return true;
+			}
+			return false;
 		}
 		break;
 	case CWMAPTYPE_SOD:
 		if (defaultSpearMap != NULL)
 		{
-			CWCopy(map, defaultSpearMap);
-			return true;
+			if (CWCopy(map, defaultSpearMap))
+			{
+				return true;
+			}
+			return false;
 		}
 		break;
 	default:

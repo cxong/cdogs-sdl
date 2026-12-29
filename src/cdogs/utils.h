@@ -107,8 +107,9 @@ extern bool gFalse;
 	}
 #define CREALLOC(_var, _size)                                                 \
 	{                                                                         \
-		_var = realloc(_var, _size);                                          \
-		_CCHECKALLOC("CREALLOC", _var, (_size))                               \
+		void *_tmp = realloc(_var, _size);                                    \
+		_CCHECKALLOC("CREALLOC", _tmp, (_size))                               \
+		_var = _tmp;                                                          \
 	}
 #define CSTRDUP(_var, _str)                                                   \
 	{                                                                         \

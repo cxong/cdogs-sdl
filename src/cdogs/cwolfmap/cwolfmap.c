@@ -274,6 +274,11 @@ static int LoadLevel(
 {
 	int err = 0;
 	unsigned char *buf = NULL;
+	if (level == NULL)
+	{
+		err = -1;
+		goto bail;
+	}
 	level->description = NULL;
 	memcpy(&level->header, data + off, sizeof(level->header));
 
@@ -331,7 +336,11 @@ static int LoadPlane(
 
 	ExpandCarmack(data + off, buf);
 	plane->len = bufSize;
-	plane->plane = malloc(bufSize);
+	plane->plane = malloc(sizeof(uint16_t) * bufSize);
+	if (plane->plane == NULL)
+	{
+		goto bail;
+	}
 	const bool hasFinalLength =
 		map->type != CWMAPTYPE_BS6 && map->type != CWMAPTYPE_BS1;
 	ExpandRLEW(buf, (unsigned char *)plane->plane, MAGIC, hasFinalLength);
@@ -340,11 +349,15 @@ bail:
 	return err;
 }
 
-void CWCopy(CWolfMap *dst, const CWolfMap *src)
+bool CWCopy(CWolfMap *dst, const CWolfMap *src)
 {
 	memcpy(dst, src, sizeof *dst);
 	const size_t levelsSize = sizeof(CWLevel) * dst->nLevels;
 	dst->levels = malloc(levelsSize);
+	if (dst->levels == NULL)
+	{
+		goto bail;
+	}
 	memcpy(dst->levels, src->levels, levelsSize);
 	for (int i = 0; i < dst->nLevels; i++)
 	{
@@ -352,6 +365,10 @@ void CWCopy(CWolfMap *dst, const CWolfMap *src)
 		{
 			const int len = dst->levels[i].planes[j].len;
 			dst->levels[i].planes[j].plane = malloc(len);
+			if (dst->levels[i].planes[j].plane == NULL)
+			{
+				goto bail;
+			}
 			memcpy(
 				dst->levels[i].planes[j].plane, src->levels[i].planes[j].plane,
 				len);
@@ -359,22 +376,47 @@ void CWCopy(CWolfMap *dst, const CWolfMap *src)
 		if (src->levels[i].description)
 		{
 			dst->levels[i].description = strdup(src->levels[i].description);
+			if (dst->levels[i].description == NULL)
+			{
+				goto bail;
+			}
 		}
 	}
 	const size_t audioHeadLen = dst->audio.head.nOffsets * sizeof(uint32_t);
 	dst->audio.head.offsets = malloc(audioHeadLen);
+	if (dst->audio.head.offsets == NULL)
+	{
+		goto bail;
+	}
 	memcpy(dst->audio.head.offsets, src->audio.head.offsets, audioHeadLen);
 	const uint32_t audioDataLen =
 		dst->audio.head.offsets[dst->audio.head.nOffsets - 1];
 	dst->audio.data = malloc(audioDataLen);
+	if (dst->audio.data == NULL)
+	{
+		goto bail;
+	}
 	memcpy(dst->audio.data, src->audio.data, audioDataLen);
 	dst->vswap.data = malloc(dst->vswap.dataLen);
+	if (dst->vswap.data == NULL)
+	{
+		goto bail;
+	}
 	memcpy(dst->vswap.data, src->vswap.data, dst->vswap.dataLen);
 	const size_t vswapSoundsLen = dst->vswap.nSounds * sizeof(CWVSwapSound);
 	dst->vswap.sounds = malloc(vswapSoundsLen);
+	if (dst->vswap.sounds == NULL)
+	{
+		goto bail;
+	}
 	memcpy(dst->vswap.sounds, src->vswap.sounds, vswapSoundsLen);
 	// TODO: copy wad
 	// TODO: copy quizzes
+	return true;
+
+bail:
+	// Despite all the malloc, CWolfMap *dst gets cleaned up in calling methods
+	return false;
 }
 
 void CWFree(CWolfMap *map)
@@ -405,11 +447,14 @@ static void LevelsFree(CWolfMap *map)
 }
 static void LevelFree(CWLevel *level)
 {
-	for (int i = 0; i < NUM_PLANES; i++)
+	if(level)
 	{
-		free(level->planes[i].plane);
+		for (int i = 0; i < NUM_PLANES; i++)
+		{
+			free(level->planes[i].plane);
+		}
+		free(level->description);
 	}
-	free(level->description);
 }
 
 const char *CWGetDescription(CWolfMap *map, const int spearMission)
@@ -574,6 +619,10 @@ uint16_t CWLevelGetCh(
 	const CWLevel *level, const int planeIndex, const int x, const int y)
 {
 	const CWPlane *plane = &level->planes[planeIndex];
+	if (plane->plane == NULL)
+	{
+		return 0;
+	}
 	return plane->plane[y * level->header.width + x];
 }
 

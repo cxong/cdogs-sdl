@@ -349,19 +349,18 @@ void CharacterCopy(
 	Character *dst, const Character *src, CArray *playerTemplates)
 {
 	memcpy(dst, src, sizeof *dst);
-	const CharBot *cb = dst->bot;
-	if (cb)
+	dst->bot = NULL;
+	if (src->bot)
 	{
 		CMALLOC(dst->bot, sizeof *dst->bot);
-		memcpy(dst->bot, cb, sizeof *cb);
+		memcpy(dst->bot, src->bot, sizeof *dst->bot);
 	}
 	for (HeadPart hp = HEAD_PART_HAIR; hp < HEAD_PART_COUNT; hp++)
 	{
-		if (dst->HeadParts[hp] != NULL)
+		dst->HeadParts[hp] = NULL;
+		if (src->HeadParts[hp] != NULL)
 		{
-			char *hpCopy = NULL;
-			CSTRDUP(hpCopy, dst->HeadParts[hp]);
-			dst->HeadParts[hp] = hpCopy;
+			CSTRDUP(dst->HeadParts[hp], src->HeadParts[hp]);
 		}
 	}
 	if (dst->PlayerTemplateName != NULL && playerTemplates)

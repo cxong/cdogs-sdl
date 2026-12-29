@@ -1353,7 +1353,7 @@ void UpdateAllActors(const int ticks)
 	if (actor->vehicleUID != -1)
 	{
 		const TActor *vehicle = ActorGetByUID(actor->vehicleUID);
-		if (vehicle->dead)
+		if (vehicle && vehicle->dead)
 		{
 			actor->vehicleUID = -1;
 		}
@@ -1361,7 +1361,7 @@ void UpdateAllActors(const int ticks)
 	if (actor->pilotUID != -1 && actor->pilotUID != actor->uid)
 	{
 		const TActor *pilot = ActorGetByUID(actor->pilotUID);
-		if (pilot->dead)
+		if (pilot && pilot->dead)
 		{
 			actor->pilotUID = -1;
 		}
@@ -1435,7 +1435,14 @@ static void ActorUpdatePosition(TActor *actor, int ticks)
 	if (actor->vehicleUID != -1)
 	{
 		const TActor *vehicle = ActorGetByUID(actor->vehicleUID);
-		newPos = vehicle->Pos;
+		if (vehicle)
+		{
+			newPos = vehicle->Pos;
+		}
+		else
+		{
+			newPos = actor->Pos;  // Fallback
+		}
 	}
 	else
 	{
@@ -2285,7 +2292,7 @@ static void ActorTakeHit(TActor *actor, const NThingDamage d);
 void ActorHit(const NThingDamage d)
 {
 	TActor *a = ActorGetByUID(d.UID);
-	if (!a->isInUse)
+	if (a == NULL || !a->isInUse)
 		return;
 
 	ActorTakeHit(a, d);

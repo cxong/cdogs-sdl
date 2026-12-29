@@ -5451,7 +5451,7 @@ static mz_bool mz_zip_reader_locate_header_sig(mz_zip_archive *pZip,
                                                mz_uint32 record_size,
                                                mz_int64 *pOfs) {
   mz_int64 cur_file_ofs;
-  mz_uint32 buf_u32[4096 / sizeof(mz_uint32)];
+  mz_uint32 buf_u32[4096 / sizeof(mz_uint32)] = {0};
   mz_uint8 *pBuf = (mz_uint8 *)buf_u32;
 
   /* Basic sanity checks - reject files which are too small */
